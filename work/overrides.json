@@ -1,230 +1,231 @@
 {
- "_build": "238eb24763d2a11d",
- "jzs": {
+ "_build": "bbff0da5528a951f",
+ "kjo": {
   "name": "ExchangeTypesItemsExchangerDescriptionForUserEvent",
   "fields": {
-   "fycg": "item_descriptions",
-   "fych": "ints_1",
-   "fyci": "ints_2"
+   "gbvk": "item_descriptions",
+   "gbvj": "ints_1",
+   "gbvl": "ints_2"
   }
  },
- "jzs.jzq": {
+ "kjo.kjm": {
   "name": "BidExchangerObject",
   "fields": {
-   "fybz": "prices",
-   "fycc": "effects",
-   "fyby": "ints_1",
-   "fyca": "ints_2",
-   "fycb": "ints_3"
+   "gbvb": "ints_1",
+   "gbvd": "ints_2",
+   "gbvf": "ints_3",
+   "gbvc": "prices",
+   "gbve": "effects"
   }
  },
- "juh": {
+ "jys": {
   "name": "FightBoostAddEvent",
   "fields": {
-   "fxet": "effect"
+   "fzxz": "effect"
   }
  },
- "juu": {
+ "jzu": {
   "fields": {
-   "fxhi": "boost_uid",
-   "fxhj": "target_id"
+   "gacz": "boost_uid",
+   "gada": "target_id"
   }
  },
- "llg": {
+ "lst": {
   "fields": {
-   "gdpw": "ints_2",
-   "gdqh": "ints_8",
-   "gdps": "ints_1",
-   "gdpx": "ints_3",
-   "gdqb": "ints_4",
-   "gdqd": "ints_5",
-   "gdqe": "ints_6",
-   "gdqg": "ints_7"
+   "ggyh": "ints_1",
+   "ggyi": "ints_2",
+   "ggyl": "ints_3",
+   "ggyo": "ints_4",
+   "ggyp": "ints_5",
+   "ggyr": "ints_6",
+   "ggyt": "ints_7",
+   "ggyu": "ints_8"
   }
  },
- "kas": {
+ "kfh": {
   "fields": {
-   "fygv": "ints_1",
-   "fygw": "ints_2",
-   "fygx": "ints_3"
+   "gbcs": "ints_1",
+   "gbct": "ints_2",
+   "gbcu": "ints_3"
   }
  },
- "jyu": {
+ "kfg": {
   "fields": {
-   "fxyy": "ints_1",
-   "fxyz": "ints_2",
-   "fxza": "ints_3"
+   "gbck": "ints_1",
+   "gbcl": "ints_2",
+   "gbcm": "ints_3"
   }
  },
- "isr.isp": {
+ "ivc.iva": {
   "fields": {
-   "fsvy": "prices_1",
-   "fsvz": "prices_2"
+   "fvkx": "prices_1"
   }
  },
- "irl": {
+ "iuf": {
   "fields": {
-   "fsro": "objects_1",
-   "fsrn": "objects_2"
+   "fvha": "objects_1"
   }
  },
- "lmy": {
+ "lld": {
   "fields": {
-   "gdxj": "items_1",
-   "gdxn": "items_2"
+   "gfnn": "items_1"
   }
  },
- "lef": {
+ "lne": {
   "fields": {
-   "gcif": "ints_1",
-   "gcig": "ints_2",
-   "gcie": "ints_3"
+   "gfxd": "ints_1",
+   "gfxe": "ints_2",
+   "gfxf": "ints_3"
   }
  },
- "kao.kam": {
+ "kgc.kga": {
   "fields": {
-   "fyfs": "item",
-   "fyfq": "sell_id",
-   "fyfr": "prices_1",
-   "fyft": "prices_2"
+   "gbgw": "sell_id",
+   "gbgy": "prices_1",
+   "gbgz": "item"
   }
  },
- "jxt": {
+ "kdz": {
   "fields": {
-   "fxub": "added_item",
-   "fxua": "added_prices_1",
-   "fxuc": "added_prices_2"
+   "gaxd": "added_prices_1",
+   "gaxf": "added_prices_2",
+   "gaxh": "added_item"
   }
  },
- "kbt": {
+ "keg": {
   "fields": {
-   "fylw": "ints_1",
-   "fyly": "ints_2",
-   "fylz": "ints_3",
-   "fylx": "effects"
+   "gayg": "ints_1",
+   "gayh": "ints_2",
+   "gayi": "ints_3",
+   "gayf": "effects"
   }
  },
- "kag.kae": {
+ "kdv.kdt": {
   "fields": {
-   "fyeh": "coefs_1",
-   "fyei": "coefs_2"
+   "gawn": "coefs_1",
+   "gawr": "coefs_2",
+   "gaws": "coefs_3"
   }
  },
- "kag.kae.kac": {
+ "kdv.kdt.kdr": {
   "fields": {
-   "fyed": "ints_1",
-   "fyec": "ints_2"
+   "gawg": "ints_1",
+   "gawh": "ints_2",
+   "gawi": "ints_3"
   }
  },
- "lcs.lcq.lco.lcl.lci": {
+ "llc.lla.lky.lkv.lkq": {
   "fields": {
-   "gbyx": "monster_1",
-   "gbyy": "monster_2",
-   "gbyz": "monster_3"
+   "gfli": "monster_1",
+   "gflj": "monster_2",
+   "gflk": "monster_3"
   }
  },
- "lkp": {
+ "lpq": {
   "fields": {
-   "gdmq": "action_1",
-   "gdmr": "action_2",
-   "gdng": "value"
+   "ggik": "action_1",
+   "ggiz": "value"
   }
  },
- "kut": {
+ "kzr": {
   "fields": {
-   "gbab": "character_id"
+   "gdxh": "character_id"
   }
  },
- "kve": {
+ "lag": {
   "fields": {
-   "gbbh": "success"
+   "gdzm": "success"
   }
  },
- "kve.kuz": {
+ "lag.lab": {
   "fields": {
-   "gbau": "info"
+   "gdzb": "info"
   }
  },
- "kvn": {
+ "kzx": {
   "fields": {
-   "gbck": "ids_1",
-   "gbcm": "name",
-   "gbcl": "ints_1",
-   "gbcn": "ints_2",
-   "gbcr": "ids_2",
-   "gbct": "ints_3"
+   "gdyb": "ids_1",
+   "gdyo": "ids_2",
+   "gdya": "ints_1",
+   "gdyd": "ints_2",
+   "gdyn": "ints_3",
+   "gdyc": "name"
   }
  },
- "kxh": {
+ "lcj": {
   "fields": {
-   "gbiw": "success"
+   "gehv": "success"
   }
  },
- "kxh.kwc": {
+ "lcj.lba": {
   "fields": {
-   "gbes": "equipment",
-   "gbet": "unauthorized"
+   "geca": "equipment",
+   "gebz": "unauthorized"
   }
  },
- "kxh.kws": {
+ "lcj.lbr": {
   "fields": {
-   "gbgt": "items"
+   "geff": "items"
   }
  },
- "lhw": {
+ "lsd": {
   "fields": {
-   "gczo": "gid"
+   "ggur": "gid"
   }
  },
- "jvj": {
+ "jza": {
   "name": "FightTurnEvent",
   "fields": {
-   "fxjr": "character_id",
-   "fxjq": "wait_time"
+   "fzzs": "character_id"
   }
  },
- "jvu.jvr": {
+ "jzp.jzm": {
   "fields": {
-   "fxld": "fighter_id",
-   "fxle": "dead"
+   "gaby": "fighter_id",
+   "gabx": "dead"
   }
  },
- "jvi": {
+ "jzd": {
   "name": "FightNewRoundEvent",
   "fields": {
-   "fxjj": "round_number"
+   "gaaj": "round_number"
   }
  },
- "jyz": {
+ "kha": {
   "name": "ExchangeCraftStartedEvent",
   "fields": {
-   "fxzt": "skill_id"
+   "gbkl": "skill_id"
   }
  },
- "jyf": {
+ "khm": {
   "name": "ExchangeStartedWithStorageEvent",
   "fields": {
-   "fxwl": "storage_max_slot"
+   "gbmr": "storage_max_slot"
   }
  },
- "irp": {
+ "ivv": {
   "name": "StorageInventoryContentEvent",
   "fields": {
-   "fssb": "kamas",
-   "fssc": "objects"
+   "fvoh": "kamas",
+   "fvof": "objects"
   }
  },
- "itf": {
+ "ivd": {
   "name": "StorageObjectRemovedEvent",
   "fields": {
-   "fsye": "object_uid"
+   "fvlf": "object_uid"
   }
  },
- "isl": {
+ "iwx": {
   "name": "StorageObjectsRemovedEvent",
   "fields": {
-   "fsvk": "uids_1",
-   "fsvl": "uids_2"
+   "fvsj": "uids_1"
+  }
+ },
+ "kis": {
+  "name": "ExchangeMultiCraftCrafterStartedEvent",
+  "fields": {
+   "gbru": "skill_id"
   }
  }
 }

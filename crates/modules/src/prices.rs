@@ -724,8 +724,8 @@ mod tests {
     fn average_prices_preload_but_never_override() {
         let Some((hub, proto)) = hub("loutil-avgprices") else { return };
         // two entries: gid 1711 -> 5000, gid 1728 -> 300 (third field unused)
-        let payload = vec![0x1a, 0x06, 0x08, 0xaf, 0x0d, 0x10, 0x88, 0x27, 0x1a, 0x08, 0x08, 0xc0, 0x0d, 0x10, 0xac, 0x02, 0x18, 0x01];
-        let decoded = proto.decode("isr", &payload);
+        let payload = vec![0x0a, 0x06, 0x08, 0xaf, 0x0d, 0x18, 0x88, 0x27, 0x0a, 0x06, 0x08, 0xc0, 0x0d, 0x18, 0xac, 0x02];
+        let decoded = proto.decode("ivc", &payload);
         let msg = |t| msg(AVG_PRICES, decoded.clone(), t);
         let p = Prices::new();
         p.on_message(&msg(1.0), &hub.ctx);
@@ -813,8 +813,10 @@ mod tests {
     /// leaves the x1 at 138 K.
     #[test]
     fn replays_a_recorded_purchase() {
-        let Some(pack) = testkit::pack() else { return };
-        let rec = pack.join("../work/capture_hdv_buy.jsonl");
+        if testkit::pack().is_none() {
+            return;
+        }
+        let rec = crate::kit::testkit::recording("capture_hdv_buy.jsonl");
         let Ok(text) = std::fs::read_to_string(&rec) else { return };
         let (hub, _) = testkit::hub("loutil-prices-buy").unwrap();
         let hex = |s: &str| (0..s.len() / 2).map(|i| u8::from_str_radix(&s[2 * i..2 * i + 2], 16).unwrap()).collect::<Vec<u8>>();

@@ -8,6 +8,7 @@ name gets its name in work/overrides.json (carried to the next build by match_pr
 import json, pathlib, sys
 
 import builds
+from match_build import NUMBERED
 
 SRC = pathlib.Path(__file__).with_name("bindings.json")
 
@@ -35,19 +36,42 @@ def resolve(mapping, desc=builds.DESC):
             raise LookupError(f"{clear!r} : {'introuvable' if not hits else 'ambigu'} dans {mapping.get(msg, {}).get('name') or msg}")
         return hits[0]
 
-    def path(p):
+    def walk(p):
+        """(obf message / field / oneof the path ends at, message type it leads to or None)"""
         first, *rest = p.split(".")
         ks = by_name.get(first, [])
         if len(ks) != 1:
             raise LookupError(f"message {first!r} : {'introuvable' if not ks else f'{len(ks)} messages de ce nom'}")
-        cur, obf = ks[0], ks[0]
+        obf = typ = ks[0]
         for i, seg in enumerate(rest):
-            obf, typ = field(cur, seg)
-            if i < len(rest) - 1:
-                if not typ or typ not in msgs:
-                    raise LookupError(f"{seg!r} n'est pas un message")
-                cur = typ
-        return obf
+            if typ not in msgs:
+                raise LookupError(f"{rest[i - 1]!r} n'est pas un message")
+            obf, typ = field(typ, seg)
+        return obf, typ
+
+    def path(p):
+        return walk(p)[0]
+
+    def paths(ps):
+        """A list of paths; same-typed fields told apart by value (x_1, x_2…) = as many as this build has."""
+        out, done = [], set()
+        for p in ps:
+            m = NUMBERED.match(p.rpartition(".")[2])
+            if not m:
+                out.append(path(p)); continue
+            head = p.rpartition(".")[0]
+            if (head, m.group(1)) in done:
+                continue
+            done.add((head, m.group(1)))
+            msg = walk(head)[1]
+            if msg not in msgs:
+                raise LookupError(f"{head!r} n'est pas un message")
+            nums = sorted(n for v in mapping.get(msg, {}).get("fields", {}).values()
+                          if (x := NUMBERED.match(n := v.get("name") or "")) and x.group(1) == m.group(1))
+            if not nums:
+                raise LookupError(f"{m.group(1)}_N introuvable dans {mapping.get(msg, {}).get('name') or msg}")
+            out += [field(msg, n)[0] for n in nums]
+        return out
 
     src = json.loads(SRC.read_text(encoding="utf-8"))
     out, problems = {}, []
@@ -55,7 +79,7 @@ def resolve(mapping, desc=builds.DESC):
         if role.startswith("_"):
             continue
         try:
-            out[role] = {k: [path(p) for p in x] if isinstance(x, list) else path(x) for k, x in v.items() if not k.startswith("_")}
+            out[role] = {k: paths(x) if isinstance(x, list) else path(x) for k, x in v.items() if not k.startswith("_")}
         except LookupError as e:
             problems.append(f"{role} : {e}")
     return out, problems

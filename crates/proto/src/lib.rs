@@ -1,6 +1,7 @@
 //! Schema-aware decoding with the descriptor set exported by pipeline/build_protos.py, and the clear-name layer
 //! (names.json = beta matches + hand-confirmed overrides, plus per-user overrides). Port of schema.py.
 pub mod names;
+mod twins;
 pub mod util;
 
 use anyhow::{Context, Result};
@@ -15,6 +16,7 @@ pub use names::Names;
 pub struct Proto {
     pool: DescriptorPool,
     names: RwLock<Names>,
+    twins: twins::Twins,
     override_path: PathBuf,
     /// serialises override writes, so the file always ends with the latest edit (taken before `names`)
     saving: Mutex<()>,
@@ -25,8 +27,9 @@ impl Proto {
     pub fn load(dir: &Path, override_path: PathBuf) -> Result<Self> {
         let pool = DescriptorPool::decode(std::fs::read(dir.join("protocol.desc")).context("protocol.desc")?.as_slice())?;
         let base: Value = serde_json::from_slice(&std::fs::read(dir.join("names.json")).context("names.json")?)?;
+        let twins = twins::Twins::new(&pool, &base);
         let overrides: Value = std::fs::read(&override_path).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_else(|| json!({}));
-        Ok(Self { pool, names: RwLock::new(Names::new(base, overrides)), override_path, saving: Mutex::new(()) })
+        Ok(Self { pool, twins, names: RwLock::new(Names::new(base, overrides)), override_path, saving: Mutex::new(()) })
     }
 
     pub fn message(&self, type_name: &str) -> Option<MessageDescriptor> {
@@ -44,7 +47,9 @@ impl Proto {
     }
 
     pub fn decode(&self, type_name: &str, bytes: &[u8]) -> Option<DynamicMessage> {
-        DynamicMessage::decode(self.message(type_name)?, bytes).ok()
+        let mut m = DynamicMessage::decode(self.message(type_name)?, bytes).ok()?;
+        self.twins.settle(&mut m);
+        Some(m)
     }
 
     /// (clear name or the obfuscated type name, confidence)

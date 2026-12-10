@@ -1,6 +1,7 @@
 """Schema-aware decoding using protos generated from the local IL2CPP dump (work/pb),
 with clear names applied from work/mapping.json (see match_protos.py)."""
 import sys, json, pathlib
+import builds
 
 root = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(root / "tools" / "pylib"))   # protobuf runtime matching generated code
@@ -21,7 +22,6 @@ _mpath = root / "work" / "mapping.json"
 
 
 _opath = root / "work" / "overrides.json"
-_rpath = pathlib.Path(__file__).with_name("reference") / "message_names.json"   # obf type -> clear name (import_reference_names.py)
 _spath = root / "work" / "script_names.json"   # names / name lengths from the game's script table (script_names.py)
 
 
@@ -37,22 +37,13 @@ def mapping():
     if _mapping is None:
         m = json.loads(_mpath.read_text(encoding="utf-8")) if _mpath.exists() else {}
         sn = json.loads(_spath.read_text(encoding="utf-8")) if _spath.exists() else {}
-        for obf, name in (json.loads(_rpath.read_text(encoding="utf-8")) if _rpath.exists() else {}).items():
+        for obf, name in builds.reference_names().items():
             s = sn.get(obf, {})
             if m.get(obf, {}).get("conf") in ("script", "anchor", "previous") or (s.get("len") is not None and s["len"] != len(name)):
                 continue
             e = m.setdefault(obf, {"fields": {}})
             e["name"], e["conf"] = name, "ref"
-        for k, v in overrides().items():
-            if k.startswith("_"):   # "_build": the build the obfuscated keys belong to (match_protos.py migrate_overrides)
-                continue
-            e = m.setdefault(k, {"fields": {}})
-            e.setdefault("fields", {})
-            if v.get("name"):
-                e["name"] = v["name"]
-                e["conf"] = "manual"
-            for fk, fv in v.get("fields", {}).items():
-                e["fields"][fk] = {"name": fv, "exact": True, "manual": True}
+        builds.apply_overrides(m, overrides())
         _mapping = m
     return _mapping
 

@@ -1022,8 +1022,10 @@ mod tests {
     /// through the hub: monsters found, doubles / deaths applied, buffs read without error. Skipped without the file.
     #[test]
     fn replays_a_recorded_fight() {
-        let Some(pack) = testkit::pack() else { return };
-        let rec = pack.join("../work/capture_poison.jsonl");
+        if testkit::pack().is_none() {
+            return;
+        }
+        let rec = crate::kit::testkit::recording("capture_poison.jsonl");
         if !rec.exists() {
             return;
         }
@@ -1063,8 +1065,10 @@ mod tests {
     /// Skipped without the file.
     #[test]
     fn announces_the_players_turns() {
-        let Some(pack) = testkit::pack() else { return };
-        let rec = pack.join("../work/capture_poison.jsonl");
+        if testkit::pack().is_none() {
+            return;
+        }
+        let rec = crate::kit::testkit::recording("capture_poison.jsonl");
         if !rec.exists() {
             return;
         }
@@ -1105,8 +1109,10 @@ mod tests {
     /// element read from that int: earth). Dragueuse's summon is listed.
     #[test]
     fn follows_the_players_confusion() {
-        let Some(pack) = testkit::pack() else { return };
-        let rec = pack.join("../work/capture_harebourg.jsonl");
+        if testkit::pack().is_none() {
+            return;
+        }
+        let rec = crate::kit::testkit::recording("capture_harebourg.jsonl");
         if !rec.exists() {
             return;
         }
@@ -1159,8 +1165,10 @@ mod tests {
     /// usual levels) is listed, with the round it appeared in. Skipped without the file.
     #[test]
     fn lists_the_pougnette() {
-        let Some(pack) = testkit::pack() else { return };
-        let rec = pack.join("../work/capture_bosses.jsonl");
+        if testkit::pack().is_none() {
+            return;
+        }
+        let rec = crate::kit::testkit::recording("capture_bosses.jsonl");
         if !rec.exists() {
             return;
         }
@@ -1382,7 +1390,7 @@ mod tests {
         let level2 = mon2.levels[1];
 
         let sync_md = proto.message(&proto.obf_for_clear(SYNC).unwrap()).unwrap();
-        let list_field = sync_md.fields().next().unwrap();
+        let list_field = sync_md.fields().find(|f| f.is_list()).unwrap();
         let actor_md = list_field.kind().as_message().unwrap().clone();
         assert!(actor_md.get_field_by_name(&b.actor_id).is_some(), "fighters are ActorPositionInformation");
         let to_monster = path(&actor_md, &b.monster[0], &mut vec![]).unwrap();

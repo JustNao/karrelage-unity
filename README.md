@@ -106,6 +106,7 @@ Le plus simple : en mode développeur, l'onglet **Proto** compare le pack au jeu
 python pipeline/build_protos.py             # compile les protos, écrit work/pb/protocol.desc
 python pipeline/extract_gamedata.py --refresh   # copie les données, traductions et cartes du jeu dans work/gamedata, les lit avec UnityPy
 python pipeline/script_names.py             # noms en clair laissés par la table des scripts Unity -> work/script_names.json
+python pipeline/field_reads.py              # champs lus par le code du jeu (les vrais, parmi les leurres) -> work/field_reads.json
 python pipeline/match_protos.py             # correspondance structurelle avec le build précédent puis la bêta, ancrée sur ces noms -> work/mapping.json
 python pipeline/import_reference_names.py <liste.txt>   # facultatif : liste communautaire obfusqué -> clair
 python pipeline/export_pack.py              # -> datapack/
@@ -117,12 +118,13 @@ Les noms obfusqués (messages `jzs`, champs `fycg`…) et les numéros de champs
 correspondance automatique avec la bêta < `pipeline/reference/message_names.json` < **build précédent** < table des scripts < ancres
 (`match_protos.py` `ANCHORS` : messages retrouvés à chaque version par leur voisin et la longueur de leur nom) < `work/overrides.json`.
 Chaque export enregistre le build courant dans `pipeline/reference/builds/` (protocol.desc + noms) ; après une mise à jour, le nouveau build
-est apparié à celui-là (tables des scripts alignées, puis structure) et tous ses noms – overrides compris – sont repris. `work/overrides.json`
+est apparié à celui-là (`match_build.py` : noms de la table des scripts, puis structure) et tous ses noms – overrides compris – sont repris. `work/overrides.json`
 (marqué `_build`) est réindexé pour le nouveau build. `pipeline/bindings.json` donne, par _rôle_, les champs lus par l'application sous forme
 de chemins en clair (`DecraftResultEvent.results`, `DecraftedItem.coef_min`…), résolus à chaque export (`pipeline/bindings.py`) en noms
-obfusqués dans `datapack/bindings.json`. Des champs de même type (deux entiers, deux flottants) ne se distinguent que si le jeu garde les
-numéros ou l'ordre des champs d'une version à l'autre (vérifié à chaque fois), ou s'ils sont nommés `x_1`, `x_2`… (lus par leur valeur, donc
-interchangeables) ; sinon l'export signale le rôle non résolu et l'onglet **Proto** aussi. Le code de
+obfusqués dans `datapack/bindings.json`. Chaque version ajoute aussi des **leurres** (faux messages, faux champs dans les vrais messages), jamais
+remplis par le serveur ni lus par le code du jeu (`field_reads.py`). Un champ impossible à distinguer d'un leurre de même type garde son nom
+avec des `twins` : l'application prend celui qui est rempli. Les champs nommés `x_1`, `x_2`… sont lus par leur valeur. Un rôle non résolu est
+signalé par l'export et par l'onglet **Proto**. Le code de
 l'application ne contient jamais de nom obfusqué en dur.
 
 Alternative en ligne de commande pour enregistrer des paquets : `python pipeline/sniff.py` (ajoutez `--raw` pour l'hexadécimal du contenu) écrit du JSONL.

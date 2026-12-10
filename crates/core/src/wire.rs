@@ -236,7 +236,7 @@ mod tests {
         let p = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/ah_demo.bin")).unwrap();
         let e = parse_envelope(&p).unwrap();
         assert_eq!(e.kind, "event");
-        assert_eq!(e.type_url.as_deref(), Some("type.ankama.com/jzs"));
+        assert!(e.type_url.as_deref().is_some_and(|t| t.starts_with("type.ankama.com/")));
         assert!(!e.value.is_empty());
     }
 

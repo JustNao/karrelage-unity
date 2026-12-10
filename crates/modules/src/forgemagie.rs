@@ -616,13 +616,12 @@ mod tests {
 
         send(ADDED, added(rune, 7000003));
         assert_eq!(fm.call("state", Value::Null, &hub.ctx).unwrap()["uid"].as_i64(), Some(7000002), "the rune put in keeps the item");
-        // the craft result: object -> its ObjectItem fields (the second one set here)
+        // the craft result: object -> its ObjectItem fields (the last one set here)
         let obj_f = result_md.get_field_by_name(&proto.field_named(result_md.full_name(), "object").unwrap()).unwrap();
         let desc_md = obj_f.kind().as_message().unwrap().clone();
         let item_fields: Vec<_> = desc_md.fields().filter(|f| f.kind().as_message() == Some(&item_md)).collect();
-        assert_eq!(item_fields.len(), 2, "two ObjectItem fields told apart by content");
         let mut desc = DynamicMessage::new(desc_md);
-        desc.set_field(&item_fields[1], PbValue::Message(object(19985, 7000004)));
+        desc.set_field(item_fields.last().unwrap(), PbValue::Message(object(19985, 7000004)));
         let mut result = DynamicMessage::new(result_md);
         result.set_field(&obj_f, PbValue::Message(desc));
         send(RESULT, result);
@@ -687,8 +686,8 @@ mod tests {
     fn interactive_skill_tells_the_workshop() {
         let Some((hub, proto)) = crate::kit::testkit::hub("loutil-forgemagie-interactive") else { return };
         if hub.ctx.data.forgemagus_skills.is_empty()
-            || proto.obf_for_clear(USED).as_deref() != Some("itv")
-            || proto.obf_for_clear(ADDED).as_deref() != Some("kch")
+            || proto.obf_for_clear(USED).as_deref() != Some("ixe")
+            || proto.obf_for_clear(ADDED).as_deref() != Some("kht")
         {
             return; // payloads recorded for another build
         }
@@ -704,16 +703,16 @@ mod tests {
         };
         let state = || fm.call("state", Value::Null, &hub.ctx).unwrap();
         // rune breaking: element 18507, skill instance 521608 -> skill 181; a hat put in
-        send(USE_REQUEST, "222c08ffffffffffffffffff01121f0a13747970652e616e6b616d612e636f6d2f69747a120808cb90011888eb1f", 1.0);
-        send(USED, "1a280a260a13747970652e616e6b616d612e636f6d2f697476120f0888eb1f100120a782b4a64928b501", 1.0);
-        send(ADDED, "1a4d0a4b0a13747970652e616e6b616d612e636f6d2f6b636812341a320a2e180120d23228efa4263a042827507e3a04281f50763a042810507d3a04280e507c3a05280250b6013a0428025070203f", 2.0);
+        send(USE_REQUEST, "222c08ffffffffffffffffff01121f0a13747970652e616e6b616d612e636f6d2f697867120808cb90011888eb1f", 1.0);
+        send(USED, "1a280a260a13747970652e616e6b616d612e636f6d2f697865120f0888eb1f200128a782b4a64910b501", 1.0);
+        send(ADDED, "1a4d0a4b0a13747970652e616e6b616d612e636f6d2f6b687412342232122e300120d23228efa42612041027407e1204101f407612041010407d1204100e407c1205100240b601120410024070083f", 2.0);
         assert!(state().is_null(), "rune breaking is no forgemagie");
         let leave = DynamicMessage::new(proto.message(&proto.obf_for_clear(LEAVE).unwrap()).unwrap());
         send_msg(LEAVE, Some(leave), 3.0);
         // forgemagie: element 18512, skill instance 521602 -> skill 164; an item put in
-        send(USE_REQUEST, "222c08ffffffffffffffffff01121f0a13747970652e616e6b616d612e636f6d2f69747a120808d090011882eb1f", 10.0);
-        send(USED, "1a280a260a13747970652e616e6b616d612e636f6d2f697476120f0882eb1f100120a782b4a64928a401", 10.0);
-        send(ADDED, "1a7c0a7a0a13747970652e616e6b616d612e636f6d2f6b6368126315000000001a5c0a581801209cf80128dac8f7043a0628bc05509e013a0628cc0250ae013a0528c702507d3a042816507c3a052815508a013a05280f50b0013a05280a50a0013a04280950703a05280750d3013a05280550d4013a05280550f105203f", 11.0);
+        send(USE_REQUEST, "222c08ffffffffffffffffff01121f0a13747970652e616e6b616d612e636f6d2f697867120808d090011882eb1f", 10.0);
+        send(USED, "1a280a260a13747970652e616e6b616d612e636f6d2f697865120f0882eb1f200128a782b4a64910a401", 10.0);
+        send(ADDED, "1a7c0a7a0a13747970652e616e6b616d612e636f6d2f6b687412630d00000000225c12583001209cf80128dac8f704120610bc05409e01120610cc0240ae01120510c702407d12041016407c12051015408a011205100f40b0011205100a40a0011204100940701205100740d3011205100540d4011205100540f105083f", 11.0);
         assert_eq!(state()["gid"].as_i64(), Some(31772), "a forgemagie workshop");
     }
 

@@ -675,10 +675,12 @@ mod tests {
     /// Skipped without the files.
     #[test]
     fn fighters_stand_on_walkable_cells() {
-        let Some(pack) = testkit::pack() else { return };
+        if testkit::pack().is_none() {
+            return;
+        }
         let hex = |s: &str| (0..s.len() / 2).map(|i| u8::from_str_radix(&s[2 * i..2 * i + 2], 16).unwrap()).collect::<Vec<u8>>();
         for name in ["capture_harebourg", "capture_bosses", "capture_poison", "capture_troollogram"] {
-            let rec = pack.join(format!("../work/{name}.jsonl"));
+            let rec = crate::kit::testkit::recording(&format!("{name}.jsonl"));
             if !rec.exists() {
                 continue;
             }
@@ -789,10 +791,12 @@ mod tests {
     /// Skipped without the files.
     #[test]
     fn app_started_during_a_fight() {
-        let Some(pack) = testkit::pack() else { return };
+        if testkit::pack().is_none() {
+            return;
+        }
         let hex = |s: &str| (0..s.len() / 2).map(|i| u8::from_str_radix(&s[2 * i..2 * i + 2], 16).unwrap()).collect::<Vec<u8>>();
         for name in ["capture_harebourg", "capture_bosses", "capture_poison", "capture_troollogram"] {
-            let rec = pack.join(format!("../work/{name}.jsonl"));
+            let rec = crate::kit::testkit::recording(&format!("{name}.jsonl"));
             if !rec.exists() {
                 continue;
             }
@@ -850,8 +854,10 @@ mod tests {
     /// (, 4). Skipped without the file.
     #[test]
     fn portals_of_a_real_fight() {
-        let Some(pack) = testkit::pack() else { return };
-        let rec = pack.join("../work/capture_poison.jsonl");
+        if testkit::pack().is_none() {
+            return;
+        }
+        let rec = crate::kit::testkit::recording("capture_poison.jsonl");
         if !rec.exists() {
             return;
         }

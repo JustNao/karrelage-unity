@@ -162,9 +162,10 @@
        12
       ],
       "raw": {
-       "gdlz": 2,
-       "gdma": 6,
-       "gdmb": 0
+       "gghn": 2,
+       "ggho": 6,
+       "gghp": false,
+       "gghq": 0
       },
       "known": true,
       "hi": 12,

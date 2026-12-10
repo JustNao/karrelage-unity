@@ -187,8 +187,10 @@ mod tests {
     /// The login of work/capture_bosses.jsonl: every job with its level and xp (job 11 Forgeron at 103).
     #[test]
     fn levels_read_at_login() {
-        let Some(pack) = testkit::pack() else { return };
-        let rec = pack.join("../work/capture_bosses.jsonl");
+        if testkit::pack().is_none() {
+            return;
+        }
+        let rec = crate::kit::testkit::recording("capture_bosses.jsonl");
         if !rec.exists() {
             return;
         }

@@ -177,12 +177,13 @@ pub fn quantity_of(stacks: &Stacks, gid: i64) -> i64 {
     stacks.lock().values().filter(|s| s.gid == gid).map(|s| s.qty).sum()
 }
 
-/// The (origin, quantity) entries of a message: its repeated field of messages made of ints and one enum (ObjectItem's
-/// per-origin quantities, ObjectQuantityEvent's). Read by shape: neither the field nor the enum has a clear name.
+/// The (origin, quantity) entries of a message: its repeated field of messages made of ints and enums only (ObjectItem's
+/// per-origin quantities, ObjectQuantityEvent's). Read by shape: neither the field nor the enum has a clear name. Several
+/// ints / enums: all but one are decoys of the obfuscator (two enums since 3.8), never set.
 fn origins(m: &DynamicMessage) -> Vec<(i64, i64)> {
     let int = |x: &loutil_proto::FieldDescriptor| !x.is_list() && matches!(x.kind(), Kind::Int32 | Kind::Int64 | Kind::Uint32 | Kind::Uint64);
     let shaped = |t: &loutil_proto::MessageDescriptor| {
-        t.fields().filter(|x| !x.is_list() && matches!(x.kind(), Kind::Enum(_))).count() == 1
+        t.fields().filter(|x| !x.is_list() && matches!(x.kind(), Kind::Enum(_))).count() >= 1
             && t.fields().any(|x| int(&x))
             && t.fields().all(|x| int(&x) || matches!(x.kind(), Kind::Enum(_)))
     };
@@ -196,7 +197,7 @@ fn origins(m: &DynamicMessage) -> Vec<(i64, i64)> {
             for x in e.descriptor().fields() {
                 let v = as_i64(&e.get_field(&x)).unwrap_or(0);
                 if matches!(x.kind(), Kind::Enum(_)) {
-                    origin = v;
+                    origin = origin.max(v);
                 } else {
                     q = q.max(v); // the quantity: the entry's set int (its two others were never set on the captures)
                 }
@@ -891,8 +892,8 @@ mod tests {
     fn real_added_and_modified() {
         let Some((hub, proto)) = testkit::hub("loutil-inventory-events") else { return };
         let hex = |h: &str| (0..h.len() / 2).map(|i| u8::from_str_radix(&h[2 * i..2 * i + 2], 16).unwrap()).collect::<Vec<u8>>();
-        let added = "12a4010a9f01180120a6cb0128a295163a0528da02507d3a04284550763a042844507e3a042823507b3a04282150773a042814507c3a05280c50a6033a05280c50a8033a05280850d3013a05280850d4013a05280850a0033a05280650aa033a05280650ac033a05280350f0053a05280350a0013a0528015080013a05280150fc153a05280450d7013a05280450da013a05280850f3053a05280850a3013a05281450a503203f";
-        let modified = "0a160a12180120a6990128848fa0043a052804508a01203f";
+        let added = "0aa401129f01300120a6cb0128a29516120510da02407d12041045407612041044407e12041023407b12041021407712041014407c1205100c40a6031205100c40a8031205100840d3011205100840d4011205100840a0031205100640aa031205100640ac031205100340f0051205100340a001120510014080011205100140fc151205100440d7011205100440da011205100840f3051205100840a3011205101440a503083f";
+        let modified = "12161212300120a6990128848fa00412051004408a01083f";
         let inv = Inventory::new();
         for (name, h) in [(ADDED, added), (MODIFIED, modified)] {
             let decoded = proto.decode(&proto.obf_for_clear(name).unwrap(), &hex(h));
@@ -933,8 +934,10 @@ mod tests {
     /// 6 in the bank, 10 then 12 in the inventory) ends at 18. Skipped without the file.
     #[test]
     fn reads_the_bank_merged_at_the_auction_house() {
-        let Some(pack) = testkit::pack() else { return };
-        let rec = pack.join("../work/capture_hdv_bank.jsonl");
+        if testkit::pack().is_none() {
+            return;
+        }
+        let rec = crate::kit::testkit::recording("capture_hdv_bank.jsonl");
         if !rec.exists() {
             return;
         }
@@ -998,7 +1001,7 @@ mod tests {
         let mut update = DynamicMessage::new(md(STORAGE_UPDATE));
         update.set_field_by_name(&sb.update, entry(r1, 7300001, q3));
         let mut removed = DynamicMessage::new(md(STORAGE_REMOVED_LIST));
-        removed.set_field_by_name(&rb.list[1], PbValue::List(vec![PbValue::I32(7300002)]));
+        removed.set_field_by_name(rb.list.last().unwrap(), PbValue::List(vec![PbValue::I32(7300002)]));
         let inv = Inventory::new();
         let owned = |inv: &Inventory| inv.call("owned", Value::Null, &hub.ctx).unwrap();
         inv.on_message(&testkit::msg(STORAGE_CONTENT, Some(content), 5.0), &hub.ctx);

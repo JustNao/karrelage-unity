@@ -108,8 +108,10 @@ mod tests {
     /// (20819, 1). Skipped without the file.
     #[test]
     fn reads_recorded_purchases() {
-        let Some(pack) = testkit::pack() else { return };
-        let rec = pack.join("../work/capture_hdv_buy.jsonl");
+        if testkit::pack().is_none() {
+            return;
+        }
+        let rec = crate::kit::testkit::recording("capture_hdv_buy.jsonl");
         if !rec.exists() {
             return;
         }

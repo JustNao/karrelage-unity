@@ -623,7 +623,8 @@ mod tests {
         send(AH_SELLER, seller(vec![entry(123456, 11609), entry(234567, 31789)]));
         assert_eq!(uids(), vec![123456, 234567]);
         let lot = &a.call("mine", Value::Null, &hub.ctx).unwrap()[1];
-        assert_eq!((lot["gid"].clone(), lot["sell_id"].clone(), lot["prices"].clone()), (json!(31789), json!(234), json!([2_500_000, 0])));
+        let prices: Vec<i64> = (0..b.prices.len()).map(|i| if i == 0 { 2_500_000 } else { 0 }).collect();
+        assert_eq!((lot["gid"].clone(), lot["sell_id"].clone(), lot["prices"].clone()), (json!(31789), json!(234), json!(prices)));
         send(AH_ADDED, added);
         assert_eq!(uids(), vec![123456, 234567, 987654]);
         send(AH_SELLER, seller(vec![entry(234567, 31789)]));

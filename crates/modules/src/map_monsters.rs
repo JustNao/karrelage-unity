@@ -146,7 +146,7 @@ mod tests {
     #[test]
     fn finds_king_gob_in_a_recorded_songe_room() {
         let Some(pack) = testkit::pack() else { return };
-        let rec = pack.join("../work/capture_kinggob_map.json");
+        let rec = crate::kit::testkit::recording("capture_kinggob_map.json");
         let Ok(text) = std::fs::read_to_string(&rec) else { return };
         let r: Value = serde_json::from_str(&text).unwrap();
         let h = r["hex"].as_str().unwrap();

@@ -2,7 +2,7 @@
 Needs: work/pb/protocol.desc (build_protos.py), work/gamedata (extract_gamedata.py), work/mapping.json + overrides.json.
 Also snapshots this build into pipeline/reference/builds (builds.py) for matching the next one."""
 import csv, json, pathlib, re, shutil, time, sys, unicodedata
-import bindings, builds, schema, gamedata as gd
+import bindings, builds, field_reads, schema, gamedata as gd
 
 root = pathlib.Path(__file__).resolve().parent.parent
 out = root / "datapack"
@@ -190,7 +190,7 @@ dump("manifest.json", {"pack": 1, "generated": int(time.time()), "items": len(it
 
 # snapshot of this build: the next one is matched against it (match_protos.py), overrides.json is re-keyed from it
 ov_path = root / "work" / "overrides.json"
-build_fp = builds.save(schema.mapping(), json.loads((root / "work" / "script_names.json").read_text(encoding="utf-8")), dumped_version())
+build_fp = builds.save(schema.mapping(), json.loads((root / "work" / "script_names.json").read_text(encoding="utf-8")), dumped_version(), field_reads.load())
 ov = json.loads(ov_path.read_text(encoding="utf-8")) if ov_path.exists() else {}
 if "_build" not in ov:
     ov_path.write_text(json.dumps({"_build": build_fp, **ov}, indent=1, ensure_ascii=False), encoding="utf-8")

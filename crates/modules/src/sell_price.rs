@@ -192,8 +192,10 @@ mod tests {
     /// at 76 left the 10 lot's 16,991 -> 16,990. Skipped without the file.
     #[test]
     fn follows_a_recorded_sale() {
-        let Some(pack) = testkit::pack() else { return };
-        let rec = pack.join("../work/capture_hdv_sell.jsonl");
+        if testkit::pack().is_none() {
+            return;
+        }
+        let rec = crate::kit::testkit::recording("capture_hdv_sell.jsonl");
         if !rec.exists() {
             return;
         }

@@ -18,6 +18,7 @@ import collections, json, pathlib, re, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(root / "pipeline"))
+import builds
 from dotnet_meta import Meta
 
 DLLS = ["Ankama.Dofus.Protocol.Game.dll", "Ankama.Dofus.Protocol.Connection.dll"]
@@ -128,12 +129,13 @@ def name_len(e, ns):
     return len(e) - len(ns) - 1 if ns else None
 
 
-def align(files, entries, classes, ns_of_file=None, hint=None):
+def align(files, entries, classes, ns_of_file=None, hint=None, fit=None):
     """Class for each entry. The type table holds one block per file, each starting with the file's descriptor holder
     (`<File>Reflection`, the only top-level class with a single field), in an order of its own (the protos' compile order);
     inside a block the classes come in entry order. Blocks are given to the files of the same size whose leaked entries
     fit them; ties (same size, nothing leaked) are broken with `hint` (obf -> a name found by structural matching), whose
-    length must agree with the blank entries. Returns ([(file, entry, class)], files whose block stayed ambiguous)."""
+    length must agree with the blank entries, and with `fit(file, [(name length, class)])` (0-1: how much the block's field
+    types look like the previous build's messages of that file and length). Returns ([(file, entry, class)], files whose block stayed ambiguous)."""
     if len(entries) != len(classes) or sum(n for n, _ in files) != len(entries):
         raise SystemExit(f"script table: {len(entries)} entries, {sum(n for n, _ in files)} by file, {len(classes)} classes: layout changed")
     starts = [i for i, c in enumerate(classes) if not c["decl"] and len(c["fields"]) == 1]
@@ -148,12 +150,16 @@ def align(files, entries, classes, ns_of_file=None, hint=None):
         return sum(1 for e, c in zip(ent[f], cls) if hint and not c["decl"] and hint.get(c["name"])
                    and len(hint[c["name"]]) == name_len(e, ns))
 
+    def likeness(f, cls):
+        ns = (ns_of_file or {}).get(f)
+        return int(100 * fit(f, [(name_len(e, ns), c["name"]) for e, c in zip(ent[f], cls) if not c["decl"]])) if fit else 0
+
     # blocks of one size go to the files of that size: optimal assignment (fewest contradictions, then most agreeing lengths)
     chosen, ambiguous = {}, set()
     for n in sorted({n for _, n in blocks}):
         bis = [bi for bi, (_, m) in enumerate(blocks) if m == n]
         fs = [f for m, f in files if m == n]
-        cost = [[mismatches(ent[f], classes[blocks[bi][0]:blocks[bi][0] + n]) * 10000 - hits(f, classes[blocks[bi][0]:blocks[bi][0] + n])
+        cost = [[mismatches(ent[f], cls := classes[blocks[bi][0]:blocks[bi][0] + n]) * 10000 - hits(f, cls) - likeness(f, cls)
                  for f in fs] for bi in bis]
         sol = assign(cost)
         for r, c in enumerate(sol):
@@ -161,7 +167,7 @@ def align(files, entries, classes, ns_of_file=None, hint=None):
                 raise SystemExit(f"script table: no file fits the block at class {blocks[bis[r]][0]} ({n} classes)")
             chosen[bis[r]] = fs[c]
             # another file would have done exactly as well: the placement rests on nothing
-            if any(cost[r][k] == cost[r][c] for k in range(len(fs)) if k != c) and cost[r][c] == 0:
+            if any(cost[r][k] == cost[r][c] for k in range(len(fs)) if k != c) and (fit or cost[r][c] == 0):
                 ambiguous.add(fs[c])
     out = []
     for bi, (a, n) in enumerate(blocks):
@@ -181,14 +187,14 @@ def leaked_namespaces(files, entries):
     return out
 
 
-def names_for(dll, beta_ns, hint):
+def names_for(dll, beta_ns, hint, fit=None):
     meta = Meta(dll)
     files, entries = script_table(meta.b)
     if not files:
         return {}
     classes, by_idx = classes_of(meta)
     pkg_of_file = {**beta_ns, **leaked_namespaces(files, entries)}
-    rows, ambiguous = align(files, entries, classes, pkg_of_file, hint)
+    rows, ambiguous = align(files, entries, classes, pkg_of_file, hint, fit)
     if ambiguous:
         print(f"  {len(ambiguous)} file(s) placed by name lengths only (same size, nothing leaked): {sorted(ambiguous)}")
     # a container ("Parent|Types") names its parent
@@ -253,20 +259,44 @@ def beta_info():
     return names, ns_of_file
 
 
+def previous_fit():
+    """`fit` of `align` against the previous build's snapshot (builds.py), None without one. Field types only: a build's
+    decoy fields blur it, they never hide it on a whole file."""
+    prev = builds.previous(builds.fingerprint())
+    if not prev:
+        return None
+    sys.path.insert(0, str(root / "tools" / "pylib"))
+    from match_protos import load, shape
+    cur = {k.rsplit(".", 1)[-1]: shape(m) for k, m in load(builds.DESC)[0].items()}
+    old = {k.rsplit(".", 1)[-1]: shape(m) for k, m in load(prev["desc"])[0].items()}
+    there = collections.defaultdict(list)
+    for o, f, ln, _ in prev["script"]:
+        if o in old:
+            there[f, ln].append(old[o])
+
+    def alike(a, b):
+        return 2 * sum((a & b).values()) / (sum(a.values()) + sum(b.values())) if a or b else 1
+
+    def fit(f, block):
+        return sum(max((alike(cur[c], s) for s in there[f, ln]), default=0) for ln, c in block if c in cur) / max(1, len(block))
+    return fit
+
+
 def main():
     dump = root / "work" / "dump" / "dll"
     beta, beta_ns = beta_info()
-    ref = {}
-    rp = root / "pipeline" / "reference" / "message_names.json"
-    if rp.exists(): ref = json.loads(rp.read_text(encoding="utf-8"))
+    ref = builds.reference_names()
     mp = root / "work" / "mapping.json"
-    mapping = json.loads(mp.read_text(encoding="utf-8")) if mp.exists() else {}
+    ov = root / "work" / "overrides.json"
+    # names of work/mapping.json: only once it was made for this build (match_protos.py re-keys overrides.json then)
+    same = ov.exists() and json.loads(ov.read_text(encoding="utf-8")).get("_build") == builds.fingerprint()
+    mapping = json.loads(mp.read_text(encoding="utf-8")) if mp.exists() and same else {}
     hint = {o: v["name"] for o, v in mapping.items() if v.get("name")}
     hint.update(ref)
-    res = {}
+    res, fit = {}, previous_fit()
     for d in DLLS:
         if (dump / d).exists():
-            r = names_for(dump / d, beta_ns, hint); res.update(r)
+            r = names_for(dump / d, beta_ns, hint, fit); res.update(r)
             c = collections.Counter(v["conf"] for v in r.values())
             print(f"{d}: {len(r)} messages, {dict(c)}")
     # blank names: confirm a candidate of the right package and length (reference names, current mapping)

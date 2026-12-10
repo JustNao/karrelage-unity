@@ -148,13 +148,13 @@ mod tests {
     #[test]
     fn reads_a_captured_fight_end() {
         let Some((hub, proto)) = testkit::hub("loutil-loot-capture") else { return };
-        if proto.obf_for_clear(END).as_deref() != Some("jwp") {
+        if proto.obf_for_clear(END).as_deref() != Some("jyd") {
             return;
         }
-        const FRAME: &str = "1a7f0a7d0a13747970652e616e6b616d612e636f6d2f6a7770126622430802122f10011a250a200a1e08011001189bbac6f5392095dea7dc39280130b9e2c5a33a38014077480110b60228a782b4a6491a0e0a0a1a05080118f13520eb0310052211120d100128ffffffffffffffffff011a0028ffffffffffffffffff0140e11e";
+        const FRAME: &str = "1a7f0a7d0a13747970652e616e6b616d612e636f6d2f6a7964126622431802222f10010a250a200a1e20013801089bbac6f5391095dea7dc39300118b9e2c5a33a28014077580110b60228a782b4a649120e0a0a2a05080118f13518eb0310052211220d100128ffffffffffffffffff01120010ffffffffffffffffff0130e11e";
         let bytes: Vec<u8> = (0..FRAME.len()).step_by(2).map(|i| u8::from_str_radix(&FRAME[i..i + 2], 16).unwrap()).collect();
         // event (1a 7f) -> Any (0a 7d) -> type url (0a 13 + 19 bytes) -> value (12 66 + 102 bytes)
-        let msg = proto.decode("jwp", &bytes[27..]).expect("decodes");
+        let msg = proto.decode("jyd", &bytes[27..]).expect("decodes");
         let items = Loot::items(&hub.ctx, &msg);
         let ty = hub.ctx.data.items[&6897].type_id;
         assert_eq!(items, vec![json!({"fighter": 19676332327i64, "gid": 6897, "name": "Plume de Piou Bleu", "type_id": ty})]);

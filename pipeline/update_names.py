@@ -1,6 +1,6 @@
 """Recompute the data pack's message names (what the app's developer "Noms" tab runs).
 
-  python pipeline/update_names.py               # names only: script_names.py + match_protos.py + export_pack.py (protos already built for this game build)
+  python pipeline/update_names.py               # names only: script_names.py + field_reads.py + match_protos.py + export_pack.py (protos already built for this game build)
   python pipeline/update_names.py --repack      # only export_pack.py + package_pack.py (no matching, no dump): refresh dist/datapack.zip
   python pipeline/update_names.py --from-game   # whole chain after a game update: copy the game files, dump them with
                                                 # Il2CppInspectorRedux, protodec -> protos, build_protos, game data, match, export
@@ -135,12 +135,17 @@ if "--from-game" in sys.argv:
 if not REPACK:
     step("Calcul des noms (build précédent, table des scripts, protos beta)")
     run([py, "pipeline/script_names.py"])   # clear names / name lengths from the game's Unity script table
+    run([py, "pipeline/field_reads.py"])    # fields the game's code reads: the real ones among the decoys
     run([py, "pipeline/match_protos.py"])
 
 step("Export du pack de données")
 run([py, "pipeline/export_pack.py"])
 run([py, "pipeline/package_pack.py"])   # dist/: what the app downloads from GitHub
 commit_pack()
+if not REPACK and any((root / "work").glob("capture_*.json*")):
+    # the recordings the Rust tests replay, in this build's types (work/ported); the pack does not depend on it
+    if subprocess.run([py, "pipeline/port_captures.py"], cwd=root, env=env).returncode:
+        print("(captures de test non converties)", flush=True)
 
 print(f"@@STEP {TOTAL} {TOTAL} fin", flush=True)
 print("\nTERMINE : redémarrez Karrelage pour charger le nouveau pack.", flush=True)

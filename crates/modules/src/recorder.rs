@@ -693,10 +693,12 @@ mod tests {
     /// Real fights replayed (work/capture_*.jsonl, local only, skipped without them). Run with --nocapture for what a fight weighs.
     #[test]
     fn replays_recorded_fights() {
-        let Some(pack) = testkit::pack() else { return };
+        if testkit::pack().is_none() {
+            return;
+        }
         // capture, fights with their end recorded, fights whose server stream the capture lost before their end
         for (name, ended, lost) in [("capture_harebourg", 4, 1), ("capture_bosses", 5, 1), ("capture_poison", 0, 1)] {
-            let rec = pack.join(format!("../work/{name}.jsonl"));
+            let rec = crate::kit::testkit::recording(&format!("{name}.jsonl"));
             if !rec.exists() {
                 continue;
             }

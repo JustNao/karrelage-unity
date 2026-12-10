@@ -127,6 +127,18 @@ pub(crate) mod testkit {
         p.join("manifest.json").exists().then_some(p)
     }
 
+    /// A recording of the game's packets, work/`name` (not committed: tests skip a missing one): the copy rewritten in this
+    /// build's types (pipeline/port_captures.py) when it was made on an older build.
+    pub fn recording(name: &str) -> PathBuf {
+        let work = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../work");
+        let ported = work.join("ported").join(name);
+        if ported.exists() {
+            ported
+        } else {
+            work.join(name)
+        }
+    }
+
     /// A fresh user dir in the temp folder.
     pub fn temp_dir(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(name);
